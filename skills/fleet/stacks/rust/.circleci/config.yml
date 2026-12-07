@@ -1,0 +1,101 @@
+version: 2.1
+
+# CI of a Rust repo. Each OS in the `&os` list at the bottom gets two jobs, so a
+# PR shows two statuses per OS: check (fmt, clippy), then test.
+# rust-toolchain.toml picks the Rust version on every OS. The cache keeps the
+# toolchain, so rustup downloads only when that version changes.
+
+executors:
+  linux:
+    docker:
+      - image: cimg/rust:1.100
+    resource_class: large
+  macos:
+    macos:
+      xcode: 27.2.0
+    resource_class: m4pro.medium
+  windows:
+    machine:
+      image: windows-server-2022-gui:current
+      shell: bash.exe
+    resource_class: windows.medium
+
+commands:
+  setup:
+    parameters:
+      cache:
+        type: string
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - v1-<< parameters.cache >>-{{ arch }}-{{ checksum "Cargo.lock" }}-
+            - v1-<< parameters.cache >>-{{ arch }}-
+      - run:
+          name: Install Rust
+          command: |
+            export PATH="$HOME/.cargo/bin:$PATH"
+            if ! command -v rustup > /dev/null; then
+              if [ "$OS" = Windows_NT ]; then
+                curl -sSfo rustup-init.exe https://win.rustup.rs/x86_64
+                ./rustup-init.exe -y --profile minimal --default-toolchain none
+              else
+                curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+              fi
+            fi
+            echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.cargo/bin:$PATH"
+            rustup toolchain install
+            rustc --version | tee rust-version
+  save:
+    parameters:
+      cache:
+        type: string
+    steps:
+      - save_cache:
+          key: v1-<< parameters.cache >>-{{ arch }}-{{ checksum "Cargo.lock" }}-{{ checksum "rust-version" }}
+          paths: [~/.rustup, ~/.cargo/registry, ~/.cargo/git, target]
+
+jobs:
+  check:
+    parameters:
+      os:
+        type: enum
+        enum: [linux, macos, windows]
+    executor: << parameters.os >>
+    steps:
+      - setup:
+          cache: check-<< parameters.os >>
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - save:
+          cache: check-<< parameters.os >>
+
+  test:
+    parameters:
+      os:
+        type: enum
+        enum: [linux, macos, windows]
+    executor: << parameters.os >>
+    steps:
+      - setup:
+          cache: test-<< parameters.os >>
+      - run: cargo test
+      - save:
+          cache: test-<< parameters.os >>
+
+workflows:
+  ci:
+    jobs:
+      - check:
+          name: check (<< matrix.os >>)
+          matrix:
+            parameters:
+              # The OSes to run on: edit this list only. The `test` job reuses it via `*os`.
+              os: &os [linux, macos, windows]
+      - test:
+          name: test (<< matrix.os >>)
+          requires: [check (<< matrix.os >>)]
+          matrix:
+            parameters:
+              os: *os
