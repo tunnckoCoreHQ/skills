@@ -15,16 +15,16 @@ Clone this repo next to the other org repos, then link it as the skills folder f
 ```
 ~/github/tunnckoCoreHQ/
   skills/                      # this repo
-  .agents/skills -> ../skills/skills
-  .claude/skills -> ../skills/skills
+  .agents/skills -> ~/github/tunnckoCoreHQ/skills/skills
+  .claude/skills -> ~/github/tunnckoCoreHQ/skills/skills
   <other repos>/
 ```
 
 ```sh
 cd ~/github/tunnckoCoreHQ
 mkdir -p .agents .claude
-ln -s ../skills/skills .agents/skills
-ln -s ../skills/skills .claude/skills
+ln -s ~/github/tunnckoCoreHQ/skills/skills .agents/skills
+ln -s ~/github/tunnckoCoreHQ/skills/skills .claude/skills
 ```
 
 Open `~/github/tunnckoCoreHQ` as one project, and every agent in it loads these skills.
