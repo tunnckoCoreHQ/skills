@@ -4,3 +4,19 @@ target/
 *.pdb
 **/mutants.out*/
 rust-version
+
+node_modules/
+.turbo/
+*.log
+.DS_Store
+
+.cache
+*.bk
+*.ignored
+*.cwasm
+*.cwasm.*
+
+# Secrets and local environment.
+.env
+.env.*
+.envrc
