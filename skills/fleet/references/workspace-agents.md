@@ -1,6 +1,6 @@
 ## Organization
 
-- "project" means this T3Code project and plain non-git folder, but it could also mean the repos in that project/folder.
+- A "workspace" means this T3Code project and plain non-git folder. A "project" means a repo holding one or more related project apps/packages/crates.
 - A repo may have its own `AGENTS.md` inside, read it after reading this file and the global instructions in `skills/instructions.md`.
 - `~/github/tunnckoCoreHQ` is a T3 Code multi-repo project. It is a plain folder, not a git repo, and every repo inside it is a clone of a repo in the tunnckoCoreHQ GitHub org.
 - The `tunnckoCoreHQ` org is run by `olstenlarck` and `tunnckoCore` github accounts.
