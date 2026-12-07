@@ -1,7 +1,7 @@
 ---
 name: fleet
 description: >
-  Use when "fleet" is mentioned, setting up a new machine for tunnckoCoreHQ layout, cloning org repos into it, and creating new org repos.
+  Use when "fleet" is mentioned, setting up a new machine for tunnckoCoreHQ layout, cloning tunnckoCoreHQ repos into it, and creating new tunnckoCoreHQ org repos.
 ---
 
 # Fleet
