@@ -20,7 +20,13 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 13. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
 15. Don't bold every proper noun or acronym.
-16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
+16. Bold lead-ins in paragraphs, that ends in a period, and adds new detail is fine. No bold label and colon that restates its line.
+  + BAD: `**Performance:** Performance improved...`
+  + GOOD: `**Security:** End to end encryption is done...`
+  + GOOD: `**Why this matters.** CI opens and updates the Changesets...`
+  + GOOD: `**One-time setup.** The agent creates the repo...`
+  + GOOD: `**Calibration.** A planted wrong answer that the check must reject under the named law. A property without a calibration does not compile.`
+  + A bold lead-in that ends in a period and adds new detail is fine.
 17. Sentence case headings.
 18. No decorative emojis.
 19. Straight quotes.
