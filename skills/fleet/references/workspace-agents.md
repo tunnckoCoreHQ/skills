@@ -1,8 +1,9 @@
 ## Organization
 
 - A "workspace" means this T3Code project and plain non-git folder. A "project" means a repo holding one or more related project apps/packages/crates.
+- For skills - always read the `~/github/tunnckoCoreHQ/skills` repo/folders/files.
 - A repo may have its own `AGENTS.md` inside, read it after reading this file and the global instructions in `skills/instructions.md`.
-- `~/github/tunnckoCoreHQ` is a T3 Code multi-repo project. It is a plain folder, not a git repo, and every repo inside it is a clone of a repo in the tunnckoCoreHQ GitHub org.
+- the `~/github/tunnckoCoreHQ` is a T3 Code multi-repo project. It is a plain folder, not a git repo, and every repo inside it is a clone of a repo in the tunnckoCoreHQ GitHub org.
 - The `tunnckoCoreHQ` org is run by `olstenlarck` and `tunnckoCore` github accounts.
 - Each repo has its own history, branches, and PRs. Run git commands inside the repo you are changing, never in the root folder.
 - One change across several repos means one PR per repo, on the same branch name.
