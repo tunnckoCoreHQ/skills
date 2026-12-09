@@ -11,6 +11,7 @@ The org lives in one folder, one T3 Code project, with one clone per org repo:
 ```
 ~/github/tunnckoCoreHQ/     - plain folder, one T3 Code project
   AGENTS.md                 - <skills repo>/skills/fleet/references/workspace-agents.md
+  CLAUDE.md                 - <skills repo>/skills/fleet/references/workspace-agents.md
   .agents/skills            - <skills repo>/skills
   .claude/skills            - <skills repo>/skills
   skills/                   - the tunnckoCoreHQ/skills repo

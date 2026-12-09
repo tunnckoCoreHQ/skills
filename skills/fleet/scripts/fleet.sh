@@ -53,6 +53,7 @@ cmd_setup() {
   link ../skills/skills "$root/.agents/skills"
   link ../skills/skills "$root/.claude/skills"
   link skills/skills/fleet/references/workspace-agents.md "$root/AGENTS.md"
+  link skills/skills/fleet/references/workspace-agents.md "$root/CLAUDE.md"
 }
 
 cmd_link() {
