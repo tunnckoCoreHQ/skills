@@ -23,7 +23,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 16. Use bold titles (or `##` / headings) when multiple paragraphs in same category or topic, plus bold lead-in on each paragraph. If the idea is simple and needs only one paragraph, choose title OR bold lead-in, not both.
 16. Bold lead-ins in paragraphs, that ends in a period, and adds new detail is fine. No bold label and colon that restates its line.
   + BAD: `**Performance:** Performance improved...`
-  + GOOD: `**Security:** End to end encryption is done...`
+  + GOOD: `**Security:** End to end encryption is done...` - good in lists.
   + GOOD: `**Why this matters.** CI opens and updates the Changesets...`
   + GOOD: `**One-time setup.** The agent creates the repo...`
   + GOOD: `**Calibration.** A planted wrong answer that the check must reject under the named law. A property without a calibration does not compile.`
