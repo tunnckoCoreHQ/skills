@@ -22,6 +22,7 @@
 - No long silent tool loops.
 - This may be NixOS system: config in `~/nixos-config`, validate with `nix build --no-link`. Never activate or switch configs unless authorized. Missing tool: `nix run nixpkgs#<tool>`, or suggest adding it; do not edit user config unasked.
 - prefer `CODEX_HOME` and `CLAUDE_CONFIG_DIR` env vars instead of hardcoded home paths like `~/.codex/` and `~/.claude`.
+- screenshots go into the PR body or a comment through `--attach`, never into a branch.
 
 ## Interaction
 

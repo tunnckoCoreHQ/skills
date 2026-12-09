@@ -109,7 +109,12 @@ cmd_new() {
   cp -r "$skill/stacks/$stack/." "$root/$name/"
   sed -i.bak "s/os: &os \[.*\]/os: \&os [${os//,/, }]/" "$root/$name/.circleci/config.yml"
   rm "$root/$name/.circleci/config.yml.bak"
-  circleci project create github "$org" --name "$name"
+  # CircleCI GitHub App pipeline and trigger, not the OAuth one. Edit the
+  # trigger's events in CircleCI's project settings when a repo needs others.
+  circleci init "github/$org" --project-name "$name" \
+    --repo-id "$(gh api "repos/$org/$name" --jq .id)" \
+    --pipeline-name ci --pipeline-description "CI of $name" \
+    --event-preset all-pushes
 }
 
 case "${1:-}" in

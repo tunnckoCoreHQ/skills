@@ -27,6 +27,7 @@ description: >
 - "full send": the `full-send` skill. "full stop": the `full-stop` skill.
 - Auto-merge is off on all repos. Only full-send merges. Never remove a `do-not-merge` label.
 - Squash-merge PRs. Never create merge commits.
+- screenshots go into the PR body or a comment through `--attach`, never into a branch.
 
 ## Writing on GitHub
 
