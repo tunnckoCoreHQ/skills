@@ -20,6 +20,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 13. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
 15. Don't bold every proper noun or acronym.
+16. Use bold titles (or `##` / headings) when multiple paragraphs in same category or topic, plus bold lead-in on each paragraph. If the idea is simple and needs only one paragraph, choose title OR bold lead-in, not both.
 16. Bold lead-ins in paragraphs, that ends in a period, and adds new detail is fine. No bold label and colon that restates its line.
   + BAD: `**Performance:** Performance improved...`
   + GOOD: `**Security:** End to end encryption is done...`
