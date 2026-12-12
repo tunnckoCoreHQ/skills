@@ -32,6 +32,10 @@ Needs `gh` signed in and the machine's SSH key on GitHub.
 2. Add `~/github/tunnckoCoreHQ` as a T3 Code project if it is not one.
 3. SSH Clone the org repo you work on with `gh repo clone` to `~/github/tunnckoCoreHQ/<repo>`.
 
+## If you are Grok Bot
+
+Grok Bot doesn't load the workspace skills folder. Add [`references/tunnckocorehq-skills.md`](references/tunnckocorehq-skills.md) to your skills library as the `tunnckocorehq-skills` skill, unchanged, and use it to load the matching skill from `~/github/tunnckoCoreHQ/skills`.
+
 ## Create a repo
 
 `bash scripts/fleet.sh new <name> --stack <stack> --os <os,...>` creates the repo from `tunnckoCoreHQ/template`, clones it, copies the stack in, sets the OSes in its CI, and adds it to CircleCI. Pick `--os` yourself: Linux is always there; add `macos` and/or `windows` when the repo ships binaries for them or has code specific to them, or suggest the user that you can add them.
