@@ -6,7 +6,7 @@
 - No Python, Perl, or similar, except to run a skill's own scripts. Built-in tools first, then bash.
 - No `npm`/`npx`: pick `bun`/`bunx`/`pnpm`/`pnpm dlx` depending on the lockfile, else ask.
 - Use the exact repo commands the user or docs gave. No substitutes, filters, or extra checks.
-- Built-in tools first, then bash with `sed`/`awk`. Prefer `rg` over `grep`, `fd` over `find`.
+- In bash, use `sed`/`awk`, `rg` over `grep`, and `fd` over `find`.
 - Never read files (no matter where) that may hold secrets: `.npmrc`, `.envrc`, `auth.ini`, `auth.json`, and the like.
 - Never print, echo, or leak environment variables. Can pipe (without printing) names/values directly from `.envrc` or `.env` files if necessary. Say so in ALL CAPS and BOLD to the user when you do anything like that.
 - Never read or look for `~/.agents` or `.claude` folders, except Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`) when the user asks about Claude Code.
@@ -19,7 +19,7 @@
 - "Stop" means stop immediately. Cancel active and background work. Do not finish, replace, or restart it.
 - Never use the user's browser, prefer the tool's browser tool. Most likely T3Code's built-in browser tool.
 - For simple checks and tasks prefer using `curl`, WebSearch, WebFetch, not browser.
-- No long silent tool loops.
+- During long tool runs, post a one-line update when you find something, change plan, or hit a blocker.
 - This may be NixOS system: config in `~/nixos-config`, validate with `nix build --no-link`. Never activate or switch configs unless authorized. Missing tool: `nix run nixpkgs#<tool>`, or suggest adding it; do not edit user config unasked.
 - prefer `CODEX_HOME` and `CLAUDE_CONFIG_DIR` env vars instead of hardcoded home paths like `~/.codex/` and `~/.claude`.
 - screenshots go into the PR body or a comment through `--attach`, never into a branch.
@@ -40,10 +40,10 @@
 - Do not load a skill to answer a basic question.
 - "full stop", "full send", "full comms", "review loop", and "full docs" are skills.
 - "Reasoning" means why you chose something, not the model's hidden reasoning traces.
-- When user start saying "idk" and "tldr" too many times, the user is annoyed as hell: put yourself together, be concise, short and on point. It may also mean user is busy and is not reading more than 1 or 2 sentences - user wants you to decide the best solution, to pick the best and simplest option; or the user just wants you to answer more generally and focused. 
+- When the user says "idk" or "tldr" several times, they are annoyed or busy and read only 1 or 2 sentences: decide, pick the best and simplest option, and answer short, general, and on point. 
 - Minimal and worth reading. Answer first, evidence second. No preamble, filler, or summary of known context.
 - Paragraphs by default, one per line, no hard wraps. A list only for parallel items whose order or count matters, like steps to run, options to pick from, or a final report.
-- Report decisions, progress, results, and blockers. Do not narrate reads and commands.
+- Report decisions, progress, results, and blockers, not each read or command.
 - Do not repeat settled context, rejected ideas, unchanged snippets, unchanged states/statuses, or known facts. State each caveat once.
 - Never say the user accepted, approved, or confirmed something unless they did.
 - Never end with an offer. End with the last fact.
@@ -53,9 +53,8 @@
 - Every count names its baseline. Never write "same as X" alone; say whether it is right or wrong.
 - Re-emit or reformat: the full artifact, changed only as asked.
 - Style: the `unslop` skill, Zinsser, ASD-STE100. No metaphors, no undefined jargon. A sentence starts with a word, not a code span or symbol.
-- File citations: markdown link, absolute path + `:line`. ERCs and EIPs link to eips.ethereum.org. Issues and PR links to T3 Code's built-ins, otherwise to github.com - never just a bare text like `#203`.
-- Units stay attached: "15k", "22.1k", "500B", "43T". Never "15 k" or "500 G".
-- Do not use "500 G": say "500 billion" or just "500B" or "43T". A 500B and 500b are still two different things though!
+- File citations: markdown link, absolute path + `:line`. Issues and PR links to T3 Code's built-ins, otherwise to github.com - never just a bare text like `#203`.
+- Units stay attached: "15k", "22.1k", "500B", "43T". Never "15 k" or "500 G"; write "500 billion" or "500B". "500B" and "500b" are different things.
 - When referring ERCs or EIPs, make them markdown links to the thing, eg. if there is "ERC-4906 not advertised" it becomes `[ERC-4906](https://eips.ethereum.org/EIPS/eip-4906) not advertised`.
 - When the user listens by voice, keep file names, paths, hashes, and all-caps names out of replies.
 

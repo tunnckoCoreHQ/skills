@@ -17,4 +17,4 @@ description: >
 - Rapid prototypes: no old-behavior compatibility unless asked.
 - Put generic reusable helpers in `utils.ts` (or similar for the project) and export them. Before adding a local helper, check the central utilities and existing exports so the same logic is not implemented twice.
 - Do not preserve superseded APIs or add regression tests for them during refactors.
-- When Solidity: always use reverts and errors, not requires. NEVER USE REQUIRE ANYWHERE, EVEN IN DOCS OR GUIDES.
+- Solidity: use custom errors with `revert`, never `require`, in code, docs, and guides.

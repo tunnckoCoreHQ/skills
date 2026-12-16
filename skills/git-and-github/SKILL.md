@@ -16,7 +16,7 @@ description: >
 - Most of the times "staging" means "master/nightly". Production means "stable" branch, or "latest" npm dist-tag.
 - SSH only, for both auth and signing.
 - Run `gitswitch switch tunnckoCore|olstenlarck` before any git/gh operations. Remote URL is the source which identity to use. If there is no `gitswitch`, prefer the logged in `gh`/`git` user.
-- Never switch a remote to HTTPS, nor install a credential helper, nor run `gh auth setup-git`, or copy auth state. NEVER.
+- Never switch a remote to HTTPS, install a credential helper, run `gh auth setup-git`, or copy auth state.
 - Clone external repos for research only with a stated source-level reason, into `~/repos`. A link is not a reason. The `tunnckoCoreHQ` repos go where the `fleet` skill puts them (`~/github/tunnckoCoreHQ` usually), nowhere else.
 - One user request is one PR, even across many files or steps. Split only when the user wants separate PRs. A related thing, or a small tweak, that the user asks for while a PR is open goes into that PR. A new PR for it wastes time and money. Findings made while working go into the report, not into new PRs, unless the user asks.
 - No PRs unless asked, never drafts. One concern per PR.

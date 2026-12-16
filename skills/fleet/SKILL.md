@@ -18,7 +18,7 @@ The org lives in one folder, one T3 Code project, with one clone per org repo:
   <repo>/
 ```
 
-Harnesses launch from this folder, so every repo gets the org skills and the root `AGENTS.md`. Repos have no skills folders.
+Harnesses launch from this folder, so every repo gets the org skills and the root `AGENTS.md`. A repo that ships skills to its own users keeps them in `docs/skills`, with a `skills` link to that folder.
 
 Paths below are relative to this skill's folder.
 
