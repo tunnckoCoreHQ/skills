@@ -22,6 +22,7 @@ Each skill is a folder with a `SKILL.md`, one level under `skills/`. Do not nest
 | --- | --- |
 | [babysit-pr](skills/babysit-pr/SKILL.md) | Monitor, fix, and finish an open pull request. |
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change could break beyond the diff, and prove it is safe. |
+| [catch-up](skills/catch-up/SKILL.md) | Get back into an old thread, or close it out when the work is no longer needed. |
 | [clean-code-style](skills/clean-code-style/SKILL.md) | Write and review code in the preferred style. |
 | [code-review](skills/code-review/SKILL.md) | Review changes since a commit, branch, or tag against the repo's standards and the spec. |
 | [codebase-design](skills/codebase-design/SKILL.md) | Design deep modules and their interfaces. |
