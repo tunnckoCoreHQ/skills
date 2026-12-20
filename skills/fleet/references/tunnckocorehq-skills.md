@@ -22,6 +22,7 @@ Don't rescan on every use. When you pull the skills repo (or Joe says it changed
 |---|---|
 | babysit-pr | Monitor, fix and finish an open PR; "monitor/watch/babysit a PR" |
 | blast-radius | What a change could break beyond the diff, proven by running code |
+| catch-up | "catch up" or "catch me up" on an old thread |
 | clean-code-style | Writing, refactoring or reviewing code (phases, whitespace, early returns) |
 | code-review | Review since a commit/branch/tag on Standards and Spec |
 | codebase-design | Designing deep modules, seams, testability |
