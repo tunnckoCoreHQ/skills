@@ -30,7 +30,7 @@ Put the actual text below the note, after one blank line. Do not add a footer, s
 - If the harness does not report the model, write only the harness. Do not guess.
 - Name subagent models that wrote part of the change.
 
-Do not add the note to commit messages, or to text the user tells you to post exactly as written.
+An approval without text needs no note. Do not add the note to commit messages, or to text the user tells you to post exactly as written.
 
 ## Write clearly
 
@@ -47,7 +47,7 @@ Use the `unslop` skill and ASD-STE100 Simplified Technical English for PR titles
 
 ## PR title
 
-PR titles become squash-commit messages. Use a conventional commit in plain language, and follow the repository's conventions from recently merged PRs and the Git history. Say why the change matters, not how it works. Keep it to about 60 characters at most. Name what the PR does, not a metric like "X fewer lines". No "and… and…" lists.
+The PR title becomes the commit title on the default branch. Use a conventional commit in plain language, and follow the repository's conventions from recently merged PRs and the Git history. Say why the change matters, not how it works. Keep it to about 60 characters at most. Name what the PR does, not a metric like "X fewer lines". No "and… and…" lists.
 
 BAD
 
@@ -69,10 +69,36 @@ Wrap the whole body you write, the disclosure note included, in the Agent Marker
 <!-- agent:end -->
 ```
 
-1. Start with two or three plain sentences about the problem, taken from the user's original request.
-2. Explain the fix in simple terms.
-3. Add grouped sections for the main behavior changes.
-4. Add intentional product constraints when they matter.
+In this order:
+
+1. **Problem.** A few plain sentences on what was wrong for the person who uses it, taken from the user's original request.
+2. **Result.** A few sentences on what is true now, in simple terms.
+3. **Sections.** Only when the PR changes more than one thing: one `##` heading for each main behavior change. Each point opens with a bold lead-in.
+4. **`## Limits`.** Only when something was left out on purpose, or a product constraint matters.
+5. **`## Proof`.** Always. Say what was seen, not which commands ran.
+
+Leave out lists of moved files and functions, because the diff shows them.
+
+```md
+<!-- agent:start -->
+> [!NOTE]
+> 🤖 **<Model> via <Harness>, on behalf of @<tunnckoCore|olstenlarck>**
+
+The `mask` recipe had no length limit. A mask of 100,000 places made a secret of 100,000 characters.
+
+Now `mask` stops at 1024 characters, with the same error as the other recipes.
+
+## Behavior
+
+- **Long masks fail fast.** The generator stops at place 1025, so it never builds the large string.
+- **Valid masks do not change.** A mask of 1024 places still works.
+
+## Proof
+
+- **The bug is covered.** A new test with 1025 places failed before the fix and passes now.
+- **Nothing else broke.** Format, lint, and all tests pass.
+<!-- agent:end -->
+```
 
 Do not open with a list of what you changed in the code:
 
@@ -84,7 +110,7 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
-When you update the body, rewrite the text inside the Agent Markers to match the final implementation. Do not append a partial note to an old body. Keep every part that a person or bot added, byte for byte. Put the lines that other skills give you, such as the proof line from `full-send` or the `review-loop` line, inside the Agent Markers.
+When you update the body, rewrite the text inside the Agent Markers to match the final implementation. Do not append a partial note to an old body. Keep every part that a person or bot added, byte for byte. Put the lines that other skills give you, such as the review line from the `review` skill, inside the Agent Markers.
 
 Macroscope and other bots keep their blocks between HTML comment markers. Never edit inside them. Edit only inside the Agent Markers.
 

@@ -6,7 +6,7 @@ description: >
 
 # File PR
 
-Use the `full-comms` skill for the title, the body, and the disclosure.
+Use the `full-comms` skill for the title, the body, and the disclosure. Read [git.md](../full-send/references/git.md) before the first Git or GitHub write.
 
 1. Check whether a PR for this branch already exists. If one does, update it, and check the new title and body as step 5 says. Do not open a second PR.
 2. Rebase onto the PR's base branch, or the base the user named, usually `origin/master` or `origin/main`. Push as the `babysit-pr` base-branch rule says.
@@ -14,7 +14,11 @@ Use the `full-comms` skill for the title, the body, and the disclosure.
 4. Write the title and body with `full-comms`.
 5. Write the body to a file. Read it back, and check the title and body against `full-comms`, rule by rule. Fix what fails.
 6. Open a real PR, not a draft, so review bots run. Use the checked body file.
-7. Do not turn on auto-merge, and do not merge. Auto-merge is off on all repos. Only the `full-send` skill merges.
+7. Turn on auto-merge with `gh pr merge <PR> --squash`. GitHub lands the PR when it is approved and its checks pass. Skip this step in two cases:
+   - **The base branch has no required checks.** The same command would merge at once. `gh api repos/<owner>/<repo>/rules/branches/<base>` lists the rules.
+   - **The `full-stop` skill says to leave it off.**
+
+Filing does not approve the PR. The approval is a step of `full-send`.
 
 If `gh pr create` fails because the GraphQL rate limit is used up, open the PR through REST:
 

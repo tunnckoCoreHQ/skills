@@ -1,0 +1,6 @@
+[package]
+name = "__NAME__"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish = false

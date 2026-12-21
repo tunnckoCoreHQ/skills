@@ -1,0 +1,119 @@
+name: Release
+
+# Runs on a push to master only, so a pull request shows none of these jobs.
+#
+#   ci          the checks of ci.yml on the pushed commit.
+#   build       every package.
+#   nightly     the script `deploy:nightly` of package.json.
+#   version     opens or updates the release PR while a changeset waits.
+#   release     tags the version after the release PR is merged.
+#   production  the script `deploy:production`, then the GitHub release.
+#   verify      the script `verify`, against nightly.
+#
+# A deploy or verify script that package.json does not have is skipped. Add
+# its secrets to the job that runs it.
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.depot/workflows/ci.yml
+
+  build:
+    runs-on: depot-ubuntu-24.04-4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.depot/actions/setup
+      - run: pnpm build
+
+  nightly:
+    needs: [ci, build]
+    concurrency: deploy-nightly
+    environment: nightly
+    runs-on: depot-ubuntu-24.04-4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.depot/actions/setup
+      - run: pnpm run --if-present deploy:nightly
+
+  version:
+    needs: nightly
+    concurrency: changesets-master
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: depot-ubuntu-24.04-4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.depot/actions/setup
+      # A later push updates the release PR itself.
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]]; then
+            echo current=true >> "$GITHUB_OUTPUT"
+          fi
+      # This action commits through the GitHub API, which signs the commit.
+      - if: steps.head.outputs.current == 'true'
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
+        with:
+          github-token: ${{ github.token }}
+          version-script: pnpm exec changeset version
+          commit-message: "chore: release __NAME__"
+          pr-title: "chore: release __NAME__"
+
+  release:
+    needs: nightly
+    runs-on: depot-ubuntu-24.04-4
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        run: bash scripts/ci/release.sh plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  production:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    concurrency: deploy-prod
+    permissions:
+      contents: write
+    environment: prod
+    runs-on: depot-ubuntu-24.04-4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - uses: ./.depot/actions/setup
+      - run: pnpm run --if-present deploy:production
+      - run: bash scripts/ci/release.sh publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  verify:
+    needs: [nightly, release, version, production]
+    if: ${{ !cancelled() && !failure() }}
+    concurrency: verify-nightly
+    runs-on: depot-ubuntu-24.04-4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.depot/actions/setup
+      - run: pnpm run --if-present verify

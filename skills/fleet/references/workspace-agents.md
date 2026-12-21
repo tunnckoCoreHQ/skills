@@ -12,3 +12,10 @@
 - the `CLAUDE.md` and `.claude/skills` dir are always symlinks to `AGENTS.md` and `.agents/skills` respecively.
 - New org repos are cloned into this current folder, and T3 Code adds them to the project on its own automatically.
 - For setting up a machine, cloning an org repo, or creating a new repo: use the `fleet` skill.
+
+## Work
+
+- This project is worked through T3 Code. The `main-thread` skill coordinates, and every change happens in a thread with its own worktree. When you are such a thread, do the work yourself.
+- `full-send` files a PR, approves it as the other account, and stays until GitHub lands it. `full-stop` does the same and holds it with the label `do not merge`. A plain "file a PR" turns on auto-merge and leaves the approval.
+- Before the first Git or GitHub write, read `.agents/skills/full-send/references/git.md`.
+- Use the `unslop` skill for every reply to the user, PR text, and comment. Open each paragraph with a bold lead-in when there is more than one.

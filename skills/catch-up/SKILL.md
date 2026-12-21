@@ -11,7 +11,8 @@ clear it out if the work is no longer needed.
 A "catch up" request authorizes closing this thread's own PRs/issues, posting
 the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
 task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use the `full-comms` skill for every GitHub comment.
+PR. Use the `full-comms` skill for every GitHub comment. Read
+[git.md](../full-send/references/git.md) before the first Git or GitHub write.
 
 ## 1. Check if the work is still needed
 
@@ -60,6 +61,7 @@ work is still needed or when dropping is a borderline call.
      `--force-with-lease` against the pre-rebase head SHA.
    - With no PR yet, rebase a clean local branch onto latest base and leave
      dirty edits untouched.
+   - A push dismisses the approval of the PR. Say so in the ELI5.
 2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
    user can scan it in 15 seconds (no commit logs or diff play-by-play):
    - **What this is:** one sentence on the problem and why it still matters.
