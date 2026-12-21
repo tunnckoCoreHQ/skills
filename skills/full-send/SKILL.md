@@ -30,7 +30,7 @@ It covers only the tests needed for this task. It does not add permission for th
 
 1. **Finish the change.** Complete the goal from the user's request with the smallest change that works. Fix the case that happened, not every case that could. If you are on the default branch, create a branch first. Update the docs with the `full-docs` skill only when the change alters behavior, architecture, a term, or a decision. If the user's request also names `hill-climb` ("full send hill climb"), reach the goal with that skill. Then continue from "Prove it". The climb report is part of the proof.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** For behavior changes, run the `code-review` skill once and fix its findings. Then run the `review-loop` skill once, after the checks pass. Skip both for docs-only, CI-config-only, or vendored changes, and say so in the report.
+3. **Get feedback when the request asks for it.** When the user's full-send request asks for "review" ("full send review"), run the `code-review` skill once and fix its findings. When it asks for "loop" ("full send loop"), run the `review-loop` skill once, after the checks pass. A request that asks for neither, or says "no review" or "no loop", goes straight to the next step.
 4. **File the PR** with the `file-pr` skill. Add the proof to the PR body in this format. Say what the proof shows, not which commands ran.
 
    ```md
@@ -42,9 +42,10 @@ It covers only the tests needed for this task. It does not add permission for th
 
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI failures. Get proof for each fix before you push it. When babysit reports ready, held, or idle, do not end the turn. Continue with the next step.
 6. **Merge** when the merge gate passes.
-7. **Report** in your final message: the PR link, the merge commit, your proof, and each decision you made for the user.
+7. **Clean the Rust build output.** After the merge, when this thread works in its own T3 Code worktree (not the user's main checkout) and the change touched a Rust project, run `cargo clean` in each Rust repo of that worktree. T3 Code deletes a merged worktree only after a delay, and until then each Rust build directory stays on disk, often several gigabytes per worktree. Build output is not user data, so this step needs no question under "Asking the user".
+8. **Report** in your final message: the PR link, the merge commit, your proof, and each decision you made for the user.
 
-Stay active from step 1 to step 7. If you end your turn while checks or bots are pending, the work stops, because nobody will prompt you again. Wait with the watcher from `babysit-pr`, so something wakes you when the PR changes. In T3 Code that is `watch_pull_request`. If you stop before the merge, call `unwatch_pull_request` first.
+Stay active from step 1 to step 8. If you end your turn while checks or bots are pending, the work stops, because nobody will prompt you again. Wait with the watcher from `babysit-pr`, so something wakes you when the PR changes. In T3 Code that is `watch_pull_request`. If you stop before the merge, call `unwatch_pull_request` first.
 
 ## Proof
 
