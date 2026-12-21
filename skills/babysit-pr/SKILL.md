@@ -18,7 +18,7 @@ When the user asks for a separate thread and T3 Code is available, launch a new 
 1. Read the repository instructions.
 2. Read the PR body and the full diff.
 3. Read all checks, reviews, comments, and unresolved threads. Read every page (`gh api --paginate`).
-4. Check mergeability and labels. A `do-not-merge` label holds the merge for the owner. Never remove it.
+4. Check mergeability and labels. A `do not merge` label holds the merge for the user. Never remove it unless the user says so.
 5. Handle what already exists (see "Reviews"), then start the watcher (see "Waiting").
 
 ## Waiting
@@ -29,7 +29,7 @@ Never write your own watcher, polling loop, `sleep` loop, or `--watch` command. 
 
 Call it and end your turn. T3 Code wakes you when a check fails, the required checks pass, someone comments or reviews, or the branch conflicts.
 
-- **Only the thread that owns the PR watches it.** A delegated child task (a reviewer, a review-loop round, any `delegate_task` child) never calls `watch_pull_request`.
+- **Only the thread that owns the PR watches it.** A delegated child task (a reviewer, a review round, any `delegate_task` child) never calls `watch_pull_request`.
 - **A wake is news, not a merge decision.** Check the finish gate yourself.
 - **Confirm the watch.** Before you write "watching", confirm that `watch_pull_request` returned watching in this turn.
 - **Long silence.** If the watcher has not woken you for a long time, check the checks once yourself. Some CI never wakes it.
@@ -75,34 +75,38 @@ With either watcher, when an event needs no action, end your turn without a mess
 
 ## Base branch
 
-Rebase onto the PR's base branch, or onto the base the user named, when it moves. Then push this PR's branch with `git push --force-with-lease`. Never force-push another branch. `pr-wait` reports when new base commits touch this PR's files, and when the PR becomes BEHIND or DIRTY. `watch_pull_request` reports conflicts only, so check for BEHIND yourself before you call the PR ready.
+With a merge queue, rebase only when the PR conflicts: the queue tests on top of the base, and a push dismisses the approval. Without a queue, rebase onto the PR's base branch, or onto the base the user named, when it moves. Then push this PR's branch with `git push --force-with-lease`. Never force-push another branch. `pr-wait` reports when new base commits touch this PR's files, and when the PR becomes BEHIND or DIRTY. `watch_pull_request` reports conflicts only, so without a queue check for BEHIND yourself before you call the PR ready.
 
 If another PR makes this one obsolete, stop the watcher, report it to the user, and ask before you close this PR.
 
 ## Merging
 
-Babysit never merges. Auto-merge is off on all repos, so nothing merges on its own. Only the `full-send` skill merges, by hand, when its merge gate passes. The `full-stop` skill stops at ready.
+GitHub merges the PR when it is approved, its checks pass, and auto-merge is on. Babysit itself never approves and never merges.
 
-A `do-not-merge` label makes a required check fail, so it holds the merge. Never remove it. While the label is on the PR, run `pr-wait --until any-change`, because the other modes exit on that failed check. Check the finish gate yourself.
+**A push dismisses the approval.** After each push, report that the PR needs it again. In a `full-send` run, that skill approves again.
+
+**When the merge queue rejects the PR,** find the cause in the queue run, fix it, and turn on auto-merge again.
+
+A `do not merge` label makes the check `Hold / label` fail. While the label is on the PR, run `pr-wait --until any-change`, because the other modes exit on that failed check. Check the finish gate yourself.
 
 ## Finish
 
 The PR is ready only when:
 
 - The pushed head matches the verified local head.
-- Every check is green, except the check that the `do-not-merge` label fails.
+- Every check is green, except the check that the `do not merge` label fails.
 - If review bots such as Greptile, Macroscope, or CodeRabbit ran on this head, they have finished, and their findings are fixed or answered.
 - The PR is mergeable.
-- The branch is not BEHIND.
+- Without a merge queue, the branch is not BEHIND.
 - No unresolved thread needs work.
 - The PR body matches the final implementation.
-- The PR has no `do-not-merge` label.
+- The PR has no `do not merge` label.
 
 Stop and report once:
 
 - **Ready:** report. When babysitting is the whole task, call `unwatch_pull_request` in T3 Code, or stop the `pr-wait` process elsewhere and ensure it has exited, then end the turn.
-- **Held:** every other condition passes, but the `do-not-merge` label is on the PR. Report the label, and do not call the PR ready. Leave the PR open.
-- **Merged by someone else:** the watch ends on its own. Report the merge commit.
+- **Held:** every other condition passes, but the `do not merge` label is on the PR. Report the label, and do not call the PR ready. Leave the PR open.
+- **Merged:** the watch ends on its own. Report the merge commit.
 - **Idle:** after one hour without a new event, report what is still open. When babysitting is the whole task, call `unwatch_pull_request`, and end the turn.
 
 Report:
@@ -110,5 +114,5 @@ Report:
 - **PR:** the URL.
 - **Final commit:** the head or merge commit.
 - **Checks:** their state.
-- **Merge state:** merged, held, or blocked, and why.
+- **Merge state:** merged, queued, waiting for the approval, held, or blocked, and why.
 - **Unresolved threads:** the count.

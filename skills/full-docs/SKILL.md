@@ -3,19 +3,22 @@ name: full-docs
 description: >
   Write and keep current a repo's knowledge base for agents and people: the docs,
   the glossary, and the ADRs. Use when you document a codebase, update docs after
-  a change, or when a change alters behavior, architecture, a term, or a decision.
-  Writes `api.md` for agents when the project has an API. Not for README files,
-  code comments, or user-facing guides.
+  a change, discuss or sharpen domain terms, edit a GLOSSARY.md or an ADR, or when
+  a change alters behavior, architecture, a term, or a decision. Writes `api.md`
+  for agents when the project has an API. Not for README files, code comments, or
+  user-facing guides.
 ---
 
 # Full docs
 
 The knowledge base tells agents and people what the project does and why, without reading every file. It is a map of the current state. It is not a journal, a changelog, or a plan.
 
+**The repo's own rules win.** When its `AGENTS.md` or `lat.md/` puts the ADRs elsewhere, or forbids dates and change logs in the docs, follow the repo and not the defaults below.
+
 ## Where knowledge lives
 
-- **Terms:** `GLOSSARY.md`, or `GLOSSARY-MAP.md` plus one `GLOSSARY.md` per context. Use the `domain-modeling` skill and its format.
-- **Decisions:** ADRs in `docs/adr/`. Use the `domain-modeling` skill and its format. Write one only when the decision is hard to reverse, surprising without context, and the result of a real trade-off.
+- **Terms:** `GLOSSARY.md`, or `GLOSSARY-MAP.md` plus one `GLOSSARY.md` per context. Follow [references/domain-modeling.md](references/domain-modeling.md) when you change a term, and use [glossary-format.md](references/glossary-format.md).
+- **Decisions:** ADRs in `docs/adr/`, in the format of [adr-format.md](references/adr-format.md). Write one only when the decision is hard to reverse, surprising without context, and the result of a real trade-off.
 - **Architecture, behavior, and test specs:**
   - [lat.md](https://github.com/vercel-labs/lat.md) is a tool: the `lat.md` package and its `lat` CLI keep a knowledge graph of markdown in a `lat.md/` folder. The repo uses it if it has a `lat.md/` folder, lists the `lat.md` or `@lat.md/core` package, or has lat instructions in its agent files.
   - If the repo uses lat, write them in `lat.md/` in its format: sections linked with `[[wiki links]]`, links into the code, and `@lat:` comments in the code that link back. Read the repo's lat instructions first. Do not edit files that lat generated.

@@ -507,7 +507,7 @@ class Watcher:
         ]
         summary = "; ".join(p for p in parts if p)
         # The key carries the summary, so a check or merge state change on the
-        # same head is a new event. A removed do-not-merge label wakes any-change.
+        # same head is a new event. A removed "do not merge" label wakes any-change.
         checks_key = f"checks:{head}:{digest(summary)}"
 
         # Decide whether to stop. A green or ready line carries the same summary
