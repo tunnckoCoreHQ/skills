@@ -16,6 +16,6 @@
 ## Work
 
 - This project is worked through T3 Code. The `main-thread` skill coordinates, and every change happens in a thread with its own worktree. When you are such a thread, do the work yourself.
-- `full-send` files a PR, approves it as the other account, and stays until GitHub lands it. `full-stop` does the same and holds it with the label `do not merge`. A plain "file a PR" turns on auto-merge and leaves the approval.
+- `full-send` files a PR, gets it ready, approves it last as the other account, and stays until GitHub merges it. `full-stop` does the same and holds it with the label `do not merge`. A plain "file a PR" leaves the approval to the user.
 - Before the first Git or GitHub write, read `.agents/skills/full-send/references/git.md`.
 - Use the `unslop` skill for every reply to the user, PR text, and comment. Open each paragraph with a bold lead-in when there is more than one.

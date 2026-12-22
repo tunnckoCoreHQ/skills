@@ -28,7 +28,7 @@ T3 Code puts the threads that you launch in your group.
 Use `delegate_task` for tangents and for tiny work. The child knows only the task that you give it, and it reports back to you.
 
 - **To read, search, or compare:** a child in the shared checkout that changes nothing.
-- **For a tiny change:** a child with `isolation: "worktree"`, and "full send" in its task. A child cannot watch a PR, so you watch it.
+- **For a tiny change:** a child with `isolation: "worktree"`, and "full send" in its task. A child cannot watch a PR, so you watch it and approve it when it is ready.
 
 A side chat belongs to the user. You have no tool to open one.
 
@@ -41,7 +41,7 @@ A side chat belongs to the user. You have no tool to open one.
 
 ## PRs from a VM
 
-A VM has only the `olstenlarck` account, so it cannot approve its own PR. When a thread there reports that its PR waits for the approval, run `scripts/approve <PR URL>` from the folder of the `full-send` skill, on this machine. Do it again when that thread pushes again, because a push dismisses the approval.
+A VM has only the `olstenlarck` account, so it cannot approve its own PR. When a thread there reports that its PR is ready, run `scripts/approve <PR URL>` from the folder of the `full-send` skill, on this machine.
 
 ## Close
 
