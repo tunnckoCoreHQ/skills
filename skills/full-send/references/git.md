@@ -18,7 +18,7 @@
 - Babysitting or monitoring a PR: the `babysit-pr` skill.
 - Any review, and "review loop": the `review` skill.
 - "full send": the `full-send` skill. "full stop": the `full-stop` skill.
-- Auto-merge is on for every PR. Never remove a `do not merge` label unless the user says so.
+- `file-pr` turns on auto-merge for every PR. Never remove a `do not merge` label unless the user says so.
 - Squash-merge PRs. Never create merge commits. A merge queue sets the method itself.
 - screenshots go into the PR body or a comment through `--attach`, never into a branch.
 - Everything you write on GitHub follows the `full-comms` skill.
