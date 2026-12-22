@@ -18,6 +18,7 @@
 - Babysitting or monitoring a PR: the `babysit-pr` skill.
 - Any review, and "review loop": the `review` skill.
 - "full send": the `full-send` skill. "full stop": the `full-stop` skill.
+- Never approve, merge, or push to a release PR, the one that the release job opens from its own branch (`release/master` or `changeset-release/master`). Its merge ships prod, and only the user does that. The release job updates and approves it.
 - `file-pr` turns on auto-merge for every PR. Never remove a `do not merge` label unless the user says so.
 - Squash-merge PRs. Never create merge commits. A merge queue sets the method itself.
 - screenshots go into the PR body or a comment through `--attach`, never into a branch.
