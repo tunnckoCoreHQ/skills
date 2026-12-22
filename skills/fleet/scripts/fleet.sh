@@ -4,6 +4,8 @@ set -euo pipefail
 root=$HOME/github/tunnckoCoreHQ
 org=tunnckoCoreHQ
 skill=$(cd "$(dirname "$0")/.." && pwd)
+# These repos get the settings and no ruleset, by the user's decision.
+no_ruleset="skills template"
 
 usage() {
   cat <<'EOF'
@@ -14,20 +16,21 @@ Commands:
                             the skills repo.
   link [--claude] [--codex] Link each given harness's global instructions file
                             to the skills repo's instructions.md.
-  new <name> --stack <stack> [--private]
-                            Create an org repo from tunnckoCoreHQ/template,
-                            clone it, add the stack, push it, and apply the
-                            standard. A private repo gets no standard: GitHub
-                            has no rulesets for it on the org's plan.
-  stack <dir> <stack>       Copy a stack into a folder. The folder's name
-                            becomes the name of the package. Files that are
+  new <name> --stack <stack> --description <text> [--private]
+                            Create an org repo from tunnckoCoreHQ/template with
+                            only the files of the stack, clone it, and apply
+                            the standard. A private repo gets no standard:
+                            GitHub has no rulesets for it on the org's plan.
+  stack <dir> <stack> <description>
+                            Copy a stack into a folder. The folder's name
+                            becomes the name of the packages. Files that are
                             already there stay.
   sync <repo>... [--apply]  Print how each live repo differs from the standard.
                             With --apply, write the standard. Extra required
                             checks and rules of a repo stay.
 
-The stacks are the folders in the skill's stacks/, without `all`, which every
-stack gets. The standard is the skill's standard/.
+The stacks are the folders in stacks/ of tunnckoCoreHQ/template. The standard is
+the skill's standard/.
 
 Options:
   -h, --help                Show this help.
@@ -82,53 +85,27 @@ cmd_link() {
   done
 }
 
-check_stack() {
-  if [ "$1" = all ] || [ ! -d "$skill/stacks/$1" ]; then
-    fail "no stack '$1', see $skill/stacks"
-  fi
-}
-
-check_name() {
-  [[ $1 =~ ^[a-z][a-z0-9-]*$ ]] || fail "'$1' is not a package name: use a-z, 0-9, and -"
-}
-
-# Copies the stack $2 into the folder $1, and names the package after the folder.
-add_stack() {
-  local dir=$1 stack=$2 name source file target
-  name=$(basename "$dir")
-  for source in "$skill/stacks/all" "$skill/stacks/$stack"; do
-    while IFS= read -r file; do
-      target=$dir/${file//__NAME__/$name}
-      if [ -e "$target" ]; then
-        echo "kept $target"
-        continue
-      fi
-      mkdir -p "$(dirname "$target")"
-      sed "s/__NAME__/$name/g" "$source/$file" > "$target"
-    done < <(cd "$source" && find . -type f | sed 's|^\./||' | sort)
-  done
-  case "$stack" in
-    rust) (cd "$dir" && cargo generate-lockfile) ;;
-    typescript) (cd "$dir" && pnpm install) ;;
-  esac
+# Clones the template into a temporary folder and sets $template to it.
+fetch_template() {
+  [ -z "${template:-}" ] || return 0
+  template=$(mktemp -d)
+  trap 'rm -rf "$template"' EXIT
+  git clone -q --depth 1 "git@github.com:$org/template.git" "$template"
 }
 
 cmd_stack() {
-  [ $# -eq 2 ] || fail "stack: give a folder and a stack"
-  [ -d "$1" ] || fail "stack: no folder '$1'"
-  local dir
-  dir=$(cd "$1" && pwd)
-  check_stack "$2"
-  check_name "$(basename "$dir")"
-  add_stack "$dir" "$2"
+  [ $# -eq 3 ] || fail "stack: give a folder, a stack, and a description"
+  fetch_template
+  bash "$template/stack.sh" "$2" "$1" "$3"
 }
 
 cmd_new() {
-  local name="" stack="" visibility=--public
+  local name="" stack="" description="" visibility=--public dir made
   while [ $# -gt 0 ]; do
     case "$1" in
       -h | --help) usage; exit ;;
       --stack) [ $# -gt 1 ] || fail "new: --stack needs a value"; stack=$2; shift ;;
+      --description) [ $# -gt 1 ] || fail "new: --description needs a value"; description=$2; shift ;;
       --private) visibility=--private ;;
       -*) fail "new: unknown option '$1'" ;;
       *) [ -z "$name" ] || fail "new: one repo name only"; name=$1 ;;
@@ -137,20 +114,32 @@ cmd_new() {
   done
   [ -n "$name" ] || fail "new: give a repo name"
   [ -n "$stack" ] || fail "new: give --stack"
-  check_name "$name"
-  check_stack "$stack"
-  [ ! -e "$root/$name" ] || fail "new: $root/$name is already there"
+  [ -n "$description" ] || fail "new: give --description"
+  dir=$root/$name
+  [ ! -e "$dir" ] || fail "new: $dir is already there"
 
-  gh repo create "$org/$name" "$visibility" --template "$org/template"
+  # The files are made first, so a wrong name or stack creates no repo.
+  fetch_template
+  made=$template/new/$name
+  mkdir -p "$made"
+  git -C "$made" init -q
+  bash "$template/stack.sh" "$stack" "$made" "$description"
+  rm -rf "$made/.git"
+
+  gh repo create "$org/$name" "$visibility" --template "$org/template" --description "$description"
   # GitHub fills a repo from a template in the background.
   until gh api "repos/$org/$name/commits" > /dev/null 2>&1; do sleep 2; done
   cmd_setup
   clone "$name"
-  add_stack "$root/$name" "$stack"
-  git -C "$root/$name" add -A
-  git -C "$root/$name" commit -q -m "chore: add the $stack stack"
+
+  # GitHub copied the whole template. One commit with only the stack takes the
+  # place of that copy.
+  git -C "$dir" rm -rq .
+  cp -a "$made/." "$dir/"
+  git -C "$dir" add -A
+  git -C "$dir" commit -q --amend -m "chore: start from the $stack stack"
   # The branch rules come after this push, because they require a pull request.
-  git -C "$root/$name" push -q origin HEAD
+  git -C "$dir" push -q --force-with-lease origin HEAD
   if [ "$visibility" = --private ]; then
     echo "$name is private, so it gets no standard"
   else
@@ -169,9 +158,9 @@ file_diff() {
   local repo=$1 branch=$2 workflows file text
   workflows=$(gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" --jq '.[].name')
   if ! grep -qx hold.yml <<< "$workflows"; then
-    echo "file   .depot/workflows/hold.yml: missing, copy it from stacks/all"
-  elif ! cmp -s <(workflow_text "$repo" "$branch" hold.yml) "$skill/stacks/all/.depot/workflows/hold.yml"; then
-    echo "file   .depot/workflows/hold.yml: differs from stacks/all"
+    echo "file   .depot/workflows/hold.yml: missing, copy it from stacks/all of the template"
+  elif ! cmp -s <(workflow_text "$repo" "$branch" hold.yml) "$template/stacks/all/.depot/workflows/hold.yml"; then
+    echo "file   .depot/workflows/hold.yml: differs from stacks/all of the template"
   fi
   if ! grep -qx ci.yml <<< "$workflows"; then
     echo "file   .depot/workflows/ci.yml: missing"
@@ -226,7 +215,7 @@ print_diff='
 '
 
 sync_repo() {
-  local repo=$1 apply=$2 live branch files standard candidate candidates id="" ruleset='{}' wanted out
+  local repo=$1 apply=$2 live branch files standard job candidate candidates id="" ruleset='{}' wanted out
   live=$(gh api "repos/$org/$repo") || { echo "$repo: cannot read it" >&2; return 1; }
   branch=$(jq -r .default_branch <<< "$live")
   # A repo without Depot CI gets the same settings and rules, but no required
@@ -234,6 +223,12 @@ sync_repo() {
   standard=$(cat "$skill/standard/ruleset.json")
   if gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" > /dev/null 2>&1; then
     files=$(file_diff "$repo" "$branch")
+    # A repo that deploys lands only what works on its preview.
+    for job in preview verify; do
+      if workflow_text "$repo" "$branch" ci.yml 2> /dev/null | grep "^  $job:" > /dev/null; then
+        standard=$(jq --arg check "CI / $job" '(.rules[] | select(.type == "required_status_checks").parameters.required_status_checks) |= . + [{context: $check, integration_id: .[0].integration_id}]' <<< "$standard")
+      fi
+    done
   else
     files=
     standard=$(jq '.rules |= map(select(.type | IN("required_status_checks", "merge_queue") | not))' <<< "$standard")
@@ -254,7 +249,8 @@ sync_repo() {
     [ -z "$files" ] || echo "$files"
     jq -nr --arg kind "repo " --argjson live "$live" --slurpfile file "$skill/standard/repo.json" \
       "\$file[0] as \$wanted | $print_diff"
-    jq -nr --arg kind "rules" --argjson live "$ruleset" --argjson wanted "$wanted" "$print_diff"
+    [[ " $no_ruleset " == *" $repo "* ]] ||
+      jq -nr --arg kind "rules" --argjson live "$ruleset" --argjson wanted "$wanted" "$print_diff"
     gh api "repos/$org/$repo/labels/do%20not%20merge" > /dev/null 2>&1 || echo "label  do not merge: missing"
   )
   if [ -z "$out" ]; then
@@ -272,6 +268,10 @@ sync_repo() {
   gh api -X PATCH "repos/$org/$repo" --input "$skill/standard/repo.json" --silent
   gh label create "do not merge" -R "$org/$repo" --force --color B60205 \
     --description "Holds the pull request until the label is removed"
+  if [[ " $no_ruleset " == *" $repo "* ]]; then
+    echo "  applied, with no ruleset"
+    return
+  fi
   if [ -n "$id" ]; then
     jq '{name, target, enforcement, conditions, bypass_actors, rules}' <<< "$wanted" |
       gh api -X PUT "repos/$org/$repo/rulesets/$id" --input - --silent
@@ -292,6 +292,7 @@ cmd_sync() {
     esac
   done
   [ ${#repos[@]} -gt 0 ] || fail "sync: give a repo"
+  fetch_template
   for repo in "${repos[@]}"; do
     # In a subshell with its own `set -e`, so a failed write stops this repo
     # and not the next one.

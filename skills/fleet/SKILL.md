@@ -30,27 +30,25 @@ Harnesses launch from this folder, so every repo gets the org skills and the roo
 
 ## Create a repo
 
-`bash scripts/fleet.sh new <name> --stack <stack>` creates the repo from `tunnckoCoreHQ/template`, clones it, adds the stack, pushes it to the default branch, and applies the standard. Depot CI has access to every org repo, so there is nothing to connect.
+`bash scripts/fleet.sh new <name> --stack <rust|typescript> --description "<one sentence>"` creates the repo from [tunnckoCoreHQ/template](https://github.com/tunnckoCoreHQ/template) with one stack, clones it, and applies the standard. Depot CI has access to every org repo, so there is nothing to connect.
 
-| Stack | On a PR and in the queue | On `master` |
-| --- | --- | --- |
-| `rust` | `check`, `test` | `check`, `test`, build, nightly, and release or publish |
-| `typescript` | `check`, `test` | `check`, `test`, build, nightly deploy, release, production deploy, `verify` |
+The template owns everything the repo starts with. To change that, change the template.
 
-- **Every stack also gets [`hold.yml`](stacks/all/.depot/workflows/hold.yml).** It makes the label `do not merge` block a PR.
-- **Both stacks run on Linux only.** When the repo ships binaries for macOS or has code specific to it, suggest a job for it.
-- **A TypeScript repo that deploys** adds the scripts `deploy:nightly`, `deploy:production`, and `verify` to its `package.json`, and the jobs `preview` and `verify` to `ci.yml`. Take those jobs from `triad-auth`. Require both. A job for screenshots, such as `verify-ui`, stays optional.
-- **For an existing folder,** `bash scripts/fleet.sh stack <dir> <stack>` copies the stack in and keeps the files that are there.
+1. Run the command, and expect `applied` as its last line.
+2. Tell the user which secrets turn on its deploys or its publishing. The new repo's `lat.md/development.md` lists them with their commands, and until then it deploys and publishes nothing.
+3. When the repo ships binaries for macOS or has code specific to it, suggest a job for it. Both stacks run on Linux only.
+
+For an existing folder, `bash scripts/fleet.sh stack <dir> <stack> "<one sentence>"` copies the stack in and keeps the files that are there.
 
 ## Bring a repo to the standard
 
-The standard is every setting in [`standard/repo.json`](standard/repo.json) and every rule in [`standard/ruleset.json`](standard/ruleset.json). It requires `check`, `test`, and the label job. Anything more is up to the repo, and `sync` keeps it.
+The standard is every setting in [`standard/repo.json`](standard/repo.json) and every rule in [`standard/ruleset.json`](standard/ruleset.json). It requires `check`, `test`, and the label job, and also `preview` and `verify` when `ci.yml` has them. Anything more is up to the repo, and `sync` keeps it.
 
 1. `bash scripts/fleet.sh sync <repo>...` prints the differences and changes nothing.
 2. **Land the `file` lines first,** in a PR to that repo. A required check that no workflow reports blocks every PR, so `--apply` refuses to run before that.
 3. **Before you apply,** show the user the differences, unless they already asked for the change. `bash scripts/fleet.sh sync <repo> --apply` writes the settings, the label, and the ruleset. Run `sync` again and expect `matches the standard`.
 
-A repo without Depot CI, such as `skills`, gets the same settings and rules without the required checks and the queue.
+The repos `skills` and `template` get the settings and no ruleset, by the user's decision. Any other repo without Depot CI gets the settings and rules without the required checks and the queue.
 
 The standard has no bypass, also not for admins. In an emergency, the user edits the ruleset.
 

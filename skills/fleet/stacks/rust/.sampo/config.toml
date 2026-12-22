@@ -1,9 +1,0 @@
-[git]
-default_branch = "master"
-# A release has one tag, `v<version>`.
-short_tags = "__NAME__"
-# The crate goes to no registry, and Sampo tags the crates of this list only.
-tag_unpublished = ["cargo/__NAME__"]
-
-[github]
-repository = "tunnckoCoreHQ/__NAME__"
