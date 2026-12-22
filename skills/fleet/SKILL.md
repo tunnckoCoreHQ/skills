@@ -36,7 +36,15 @@ The template owns everything the repo starts with. To change that, change the te
 
 1. Run the command, and expect `applied` as its last line.
 2. Tell the user which secrets to add. The new repo's `lat.md` has them with their commands: `website.md` for the site, `release.md` for the packages, and `app.md` for an app. These come first, because without them the repo ships nothing. Every repo also needs `OLSTENLARCK_HQ_PAT`, for the branch `master` only: the release job approves the release PR with it as `olstenlarck`.
-3. When the repo ships binaries for macOS or has code specific to it, suggest a job for it. The stacks run on Linux only.
+3. Give the user these two commands for the Cloudflare token. Each one asks for the value, and both take the same one. Depot then gives the token to `master` and to the workflow `preview.yml`, and to nothing else, so no other workflow of a pull request can read it.
+
+   ```sh
+   depot ci secrets set CLOUDFLARE_API_TOKEN <name> --repo tunnckoCoreHQ/<name> --branch master
+   depot ci secrets set CLOUDFLARE_API_TOKEN <name>-preview --repo tunnckoCoreHQ/<name> --workflow preview.yml
+   ```
+
+   `depot ci secrets list --repo tunnckoCoreHQ/<name>` then shows exactly these two variants of it. A variant without `--branch` or `--workflow` goes to every workflow. Remove it with `depot ci secrets remove CLOUDFLARE_API_TOKEN --variant <variant>`, because the command without `--variant` removes the token of every repo.
+4. When the repo ships binaries for macOS or has code specific to it, suggest a job for it. The stacks run on Linux only.
 
 For an existing folder, `bash scripts/fleet.sh stack <dir> <stack> "<one sentence>" [--app]` copies the files in and keeps the files that are there.
 
