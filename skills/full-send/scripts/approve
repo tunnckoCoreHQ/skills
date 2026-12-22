@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Approve a PR as the org account that did not write it, switch back, and let
-# GitHub merge it.
+# Approve a PR as the org account that did not write it, and let GitHub merge
+# it. Only the approval runs as the other account: the active account of the
+# machine never changes, because other threads use it at the same time.
 set -euo pipefail
 
 usage() {
@@ -20,39 +21,18 @@ case "$1" in
   https://github.com/*/*/pull/[0-9]*) url=$1 ;;
   *) usage >&2; exit 2 ;;
 esac
-command -v gitswitch > /dev/null || fail "no gitswitch here. A machine with one account cannot approve its own PR."
-
-# gitswitch changes the account for the whole machine, so one thread at a time
-# may switch. The lock ends with this process.
-lock=${GITSWITCH_LOCK:-/tmp/gitswitch.lock}
-exec 9> "$lock"
-flock -w 120 9 || fail "another thread holds $lock"
 
 author=$(gh pr view "$url" --json author --jq 'if .author.is_bot then "bot" else .author.login end')
 case "$author" in
-  bot | "") fail "a bot wrote this PR. The user approves it." ;;
+  bot | "") fail "a bot wrote this PR. The user handles it." ;;
   olstenlarck) approver=tunnckoCore ;;
   *) approver=olstenlarck ;;
 esac
 
-previous=$(gh api user --jq .login)
-switch_back() {
-  gitswitch switch "$previous" > /dev/null ||
-    echo "approve: STILL ON $approver. Run: gitswitch switch $previous" >&2
-}
-if [ "$previous" != "$approver" ]; then
-  trap switch_back EXIT
-  trap 'exit 130' INT TERM HUP
-  gitswitch switch "$approver" > /dev/null
-fi
+token=$(gh auth token --user "$approver" 2> /dev/null) ||
+  fail "$approver is not signed in here. Run this on the machine that has both accounts."
+[ "$(GH_TOKEN=$token gh api user --jq .login)" = "$approver" ] || fail "the token of $approver is for another account"
 
-active=$(gh api user --jq .login)
-[ "$active" = "$approver" ] || fail "the active account is $active, not $approver"
-gh pr review "$url" --approve
+GH_TOKEN=$token gh pr review "$url" --approve
 echo "Approved $url as $approver."
-
-if [ "$previous" != "$approver" ]; then
-  trap - EXIT
-  switch_back
-fi
 gh pr merge "$url" --squash --auto || fail "approved, but auto-merge is not on"
