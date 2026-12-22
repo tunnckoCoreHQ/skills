@@ -27,9 +27,9 @@
         "do_not_enforce_on_create": false,
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
-          { "context": "CI / check", "integration_id": 219785 },
-          { "context": "CI / test", "integration_id": 219785 },
-          { "context": "Hold / label", "integration_id": 219785 }
+          { "context": "ci / check", "integration_id": 219785 },
+          { "context": "ci / test", "integration_id": 219785 },
+          { "context": "hold / label", "integration_id": 219785 }
         ]
       }
     },

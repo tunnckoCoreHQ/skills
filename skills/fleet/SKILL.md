@@ -30,19 +30,19 @@ Harnesses launch from this folder, so every repo gets the org skills and the roo
 
 ## Create a repo
 
-`bash scripts/fleet.sh new <name> --stack <rust|typescript> --description "<one sentence>"` creates the repo from [tunnckoCoreHQ/template](https://github.com/tunnckoCoreHQ/template) with one stack, clones it, and applies the standard. Depot CI has access to every org repo, so there is nothing to connect.
+`bash scripts/fleet.sh new <name> --stack <rust|typescript> --description "<one sentence>"` creates the repo from [tunnckoCoreHQ/template](https://github.com/tunnckoCoreHQ/template), clones it, and applies the standard. Every repo gets the same base: the site, the docs, and the workflows `ci`, `preview`, `release`, and `hold`. The stack adds its checks, its build, and its packages. Add `--app` only when the user asks for an app that people sign in to or use. It adds `app/`, its deploys, and the check `verify`. Depot CI has access to every org repo, so there is nothing to connect.
 
 The template owns everything the repo starts with. To change that, change the template.
 
 1. Run the command, and expect `applied` as its last line.
-2. Tell the user which secrets to add. The new repo's `lat.md/development.md` lists them with their commands. The secrets of its deploys or its publishing come first, because without them it ships nothing. Both stacks also need `OLSTENLARCK_HQ_PAT`, for the branch `master` only: the release job approves the release PR with it as `olstenlarck`.
-3. When the repo ships binaries for macOS or has code specific to it, suggest a job for it. Both stacks run on Linux only.
+2. Tell the user which secrets to add. The new repo's `lat.md` has them with their commands: `website.md` for the site, `release.md` for the packages, and `app.md` for an app. These come first, because without them the repo ships nothing. Every repo also needs `OLSTENLARCK_HQ_PAT`, for the branch `master` only: the release job approves the release PR with it as `olstenlarck`.
+3. When the repo ships binaries for macOS or has code specific to it, suggest a job for it. The stacks run on Linux only.
 
-For an existing folder, `bash scripts/fleet.sh stack <dir> <stack> "<one sentence>"` copies the stack in and keeps the files that are there.
+For an existing folder, `bash scripts/fleet.sh stack <dir> <stack> "<one sentence>" [--app]` copies the files in and keeps the files that are there.
 
 ## Bring a repo to the standard
 
-The standard is every setting in [`standard/repo.json`](standard/repo.json) and every rule in [`standard/ruleset.json`](standard/ruleset.json). It requires `check`, `test`, and the label job, and also `preview` and `verify` when `ci.yml` has them. Site and docs jobs are not required. Anything more is up to the repo, and `sync` keeps it.
+The standard is every setting in [`standard/repo.json`](standard/repo.json) and every rule in [`standard/ruleset.json`](standard/ruleset.json). It requires `ci / check`, `ci / test`, and `hold / label`, and also `ci / verify` when `ci.yml` has that job. A preview, a site job, and a docs job are never required. Depot CI names a check `<workflow> / <job>`, and all names are lowercase. Anything more is up to the repo, and `sync` keeps it.
 
 A release PR runs no checks, on the PR and in the queue, but each required check must still report there, as skipped or passed, under its exact name. A skipped matrix job does not report the names of its parts, so a repo that requires them needs a job that does.
 
