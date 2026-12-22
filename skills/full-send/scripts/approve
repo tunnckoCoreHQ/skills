@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Approve a PR as the org account that did not write it, then switch back.
+# Approve a PR as the org account that did not write it, switch back, and let
+# GitHub merge it.
 set -euo pipefail
 
 usage() {
   echo "Usage: approve <PR URL>"
   echo "Approves a PR of olstenlarck as tunnckoCore, and any other person's PR as olstenlarck."
+  echo "Then turns on auto-merge. Without rules on the base branch, the PR merges at once."
 }
 
 fail() {
@@ -48,3 +50,9 @@ active=$(gh api user --jq .login)
 [ "$active" = "$approver" ] || fail "the active account is $active, not $approver"
 gh pr review "$url" --approve
 echo "Approved $url as $approver."
+
+if [ "$previous" != "$approver" ]; then
+  trap - EXIT
+  switch_back
+fi
+gh pr merge "$url" --squash --auto || fail "approved, but auto-merge is not on"

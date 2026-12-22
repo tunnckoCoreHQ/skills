@@ -85,7 +85,7 @@ GitHub merges the PR when it is approved, its checks pass, and auto-merge is on.
 
 **The approval comes last.** `full-send` gives it when the PR is ready. A push after it drops it.
 
-**When the merge queue rejects the PR,** find the cause in the queue run, fix it, and turn on auto-merge again. `full-send` then approves again.
+**When the merge queue rejects the PR,** find the cause in the queue run, and fix it. `full-send` then approves it again.
 
 A `do not merge` label makes the check `Hold / label` fail. While the label is on the PR, run `pr-wait --until any-change`, because the other modes exit on that failed check. Check the finish gate yourself.
 

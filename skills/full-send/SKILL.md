@@ -25,10 +25,10 @@ File the PR with the `file-pr` skill when the work is done and proven.
 
 ## Land it
 
-A filed PR has auto-merge on, and only the approval is missing. So the approval is the last thing you do.
+The approval is what merges the PR, so it is the last thing you do.
 
 1. **Get it ready** with the `babysit-pr` skill: the required checks pass, every review thread is resolved, the proof covers the final diff, and the body matches it. Fix what fails, and prove each fix.
-2. **Approve it once, at the very end.** Run `scripts/approve <PR URL>` from this skill's folder. It approves as the other account and switches back.
+2. **Approve it once, at the very end.** Run `scripts/approve <PR URL>` from this skill's folder. It approves as the other account, switches back, and has GitHub merge the PR.
 3. **Stay until it is merged.** The queue tests the PR again and merges it. If the queue rejects it, start again at 1, because a new push drops the approval.
 
 Never use `--admin` or another bypass. Never approve a change that you cannot prove, whatever the request says.

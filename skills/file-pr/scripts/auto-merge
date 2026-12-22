@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Turn on auto-merge for a PR. The repo setting only allows it: GitHub needs
+# this call for each PR.
+set -euo pipefail
+
+case "${1:-}" in
+  https://github.com/*/*/pull/[0-9]*) url=$1 ;;
+  *) echo "Usage: auto-merge <PR URL>" >&2; exit 2 ;;
+esac
+repo=$(cut -d/ -f4,5 <<< "$url")
+base=$(gh pr view "$url" --json baseRefName --jq .baseRefName)
+
+# With no rules on the base branch, the same call merges at once.
+if [ "$(gh api "repos/$repo/rules/branches/$base" --jq 'any(.[]; .type == "pull_request")')" != true ]; then
+  echo "$repo has no rules on $base. The PR merges when full-send approves it."
+  exit
+fi
+gh pr merge "$url" --squash --auto
+echo "Auto-merge is on for $url."
