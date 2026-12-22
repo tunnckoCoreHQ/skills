@@ -147,34 +147,48 @@ cmd_new() {
   fi
 }
 
-workflow_text() {
-  gh api "repos/$org/$1/contents/.depot/workflows/$3?ref=$2" -H 'Accept: application/vnd.github.raw'
+depot_text() {
+  gh api "repos/$org/$1/contents/.depot/$3?ref=$2" -H 'Accept: application/vnd.github.raw'
+}
+
+# Succeeds when a step in the YAML on stdin makes the release PR with unsigned
+# commits. A step with `command: publish` makes no commit.
+unsigned_release_pr() {
+  awk '
+    function check() { if (sampo && !signed && !publish) found = 1; sampo = signed = publish = 0 }
+    /^ *- / { check() }
+    /sampo-github-action@/ { sampo = 1 }
+    /commit-via-api: *["\047]?true/ { signed = 1 }
+    /command: *["\047]?publish/ { publish = 1 }
+    END { check(); exit !found }
+  '
 }
 
 # Prints one line for each file on the default branch that the settings need
 # and that is missing or wrong. A required check that no workflow reports
 # blocks every pull request, so these files come first.
 file_diff() {
-  local repo=$1 branch=$2 workflows file text
+  local repo=$1 branch=$2 workflows files file
   workflows=$(gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" --jq '.[].name')
   if ! grep -qx hold.yml <<< "$workflows"; then
     echo "file   .depot/workflows/hold.yml: missing, copy it from stacks/all of the template"
-  elif ! cmp -s <(workflow_text "$repo" "$branch" hold.yml) "$template/stacks/all/.depot/workflows/hold.yml"; then
+  elif ! cmp -s <(depot_text "$repo" "$branch" workflows/hold.yml) "$template/stacks/all/.depot/workflows/hold.yml"; then
     echo "file   .depot/workflows/hold.yml: differs from stacks/all of the template"
   fi
   if ! grep -qx ci.yml <<< "$workflows"; then
     echo "file   .depot/workflows/ci.yml: missing"
+  elif ! depot_text "$repo" "$branch" workflows/ci.yml | grep -E '^  merge_group:' > /dev/null; then
+    echo "file   .depot/workflows/ci.yml: no merge_group trigger, which the merge queue needs"
   fi
 
-  for file in $workflows; do
-    text=$(workflow_text "$repo" "$branch" "$file")
-    if [ "$file" = ci.yml ] && ! grep -Eq '^  merge_group:' <<< "$text"; then
-      echo "file   .depot/workflows/ci.yml: no merge_group trigger, which the merge queue needs"
-    fi
-    if grep -q 'sampo-github-action@' <<< "$text" && ! grep -Eq "commit-via-api: *[\"']?true" <<< "$text"; then
-      echo "file   .depot/workflows/$file: the release job does not sign its commits, set commit-via-api"
-    fi
+  # The step that makes the release PR is in a workflow or in an action of the repo.
+  files=$(gh api "repos/$org/$repo/git/trees/$branch?recursive=1" --jq '.tree[].path | select(test("^[.]depot/(workflows|actions)/.*[.]ya?ml$"))')
+  for file in $files; do
+    if depot_text "$repo" "$branch" "${file#.depot/}" | unsigned_release_pr; then
+      echo "file   $file: the release job does not sign its commits, set commit-via-api"
+    fi &
   done
+  wait
 }
 
 # The ruleset to write: the standard, plus the checks and rules that only the
@@ -225,7 +239,7 @@ sync_repo() {
     files=$(file_diff "$repo" "$branch")
     # A repo that deploys lands only what works on its preview.
     for job in preview verify; do
-      if workflow_text "$repo" "$branch" ci.yml 2> /dev/null | grep "^  $job:" > /dev/null; then
+      if depot_text "$repo" "$branch" workflows/ci.yml 2> /dev/null | grep "^  $job:" > /dev/null; then
         standard=$(jq --arg check "CI / $job" '(.rules[] | select(.type == "required_status_checks").parameters.required_status_checks) |= . + [{context: $check, integration_id: .[0].integration_id}]' <<< "$standard")
       fi
     done
