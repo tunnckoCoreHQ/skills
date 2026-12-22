@@ -226,14 +226,18 @@ print_diff='
 '
 
 sync_repo() {
-  local repo=$1 apply=$2 live branch files candidate candidates id="" ruleset='{}' wanted out
+  local repo=$1 apply=$2 live branch files standard candidate candidates id="" ruleset='{}' wanted out
   live=$(gh api "repos/$org/$repo") || { echo "$repo: cannot read it" >&2; return 1; }
   branch=$(jq -r .default_branch <<< "$live")
-  if ! gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" > /dev/null 2>&1; then
-    echo "$repo: no .depot/workflows on $branch, so the standard does not fit it" >&2
-    return 1
+  # A repo without Depot CI gets the same settings and rules, but no required
+  # checks and no queue: nothing would report them.
+  standard=$(cat "$skill/standard/ruleset.json")
+  if gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" > /dev/null 2>&1; then
+    files=$(file_diff "$repo" "$branch")
+  else
+    files=
+    standard=$(jq '.rules |= map(select(.type | IN("required_status_checks", "merge_queue") | not))' <<< "$standard")
   fi
-  files=$(file_diff "$repo" "$branch")
 
   candidates=$(gh api "repos/$org/$repo/rulesets" --jq '.[] | select(.target == "branch").id') || return 1
   for candidate in $candidates; do
@@ -244,7 +248,7 @@ sync_repo() {
     fi
     ruleset='{}'
   done
-  wanted=$(jq --argjson live "$ruleset" "$wanted_ruleset" "$skill/standard/ruleset.json")
+  wanted=$(jq --argjson live "$ruleset" "$wanted_ruleset" <<< "$standard")
 
   out=$(
     [ -z "$files" ] || echo "$files"

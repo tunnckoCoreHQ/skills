@@ -14,11 +14,9 @@ Use the `full-comms` skill for the title, the body, and the disclosure. Read [gi
 4. Write the title and body with `full-comms`.
 5. Write the body to a file. Read it back, and check the title and body against `full-comms`, rule by rule. Fix what fails.
 6. Open a real PR, not a draft, so review bots run. Use the checked body file.
-7. Turn on auto-merge with `gh pr merge <PR> --squash`. GitHub lands the PR when it is approved and its checks pass. Skip this step in two cases:
-   - **The base branch has no required checks.** The same command would merge at once. `gh api repos/<owner>/<repo>/rules/branches/<base>` lists the rules.
-   - **The `full-stop` skill says to leave it off.**
+7. Turn on auto-merge for the PR with `gh pr merge <PR> --squash --auto`. GitHub lands it when it is approved and its checks pass.
 
-Filing does not approve the PR. The approval is a step of `full-send`.
+Filing does not approve the PR. The approval is the last step of `full-send`.
 
 If `gh pr create` fails because the GraphQL rate limit is used up, open the PR through REST:
 

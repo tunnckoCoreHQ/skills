@@ -50,6 +50,8 @@ The standard is every setting in [`standard/repo.json`](standard/repo.json) and 
 2. **Land the `file` lines first,** in a PR to that repo. A required check that no workflow reports blocks every PR, so `--apply` refuses to run before that.
 3. **Before you apply,** show the user the differences, unless they already asked for the change. `bash scripts/fleet.sh sync <repo> --apply` writes the settings, the label, and the ruleset. Run `sync` again and expect `matches the standard`.
 
+A repo without Depot CI, such as `skills`, gets the same settings and rules without the required checks and the queue.
+
 The standard has no bypass, also not for admins. In an emergency, the user edits the ruleset.
 
 ## If you are Grok Bot
