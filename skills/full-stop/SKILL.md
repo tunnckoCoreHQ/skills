@@ -6,7 +6,7 @@ description: >
 
 # Full stop
 
-Run the `full-send` skill with the label `do not merge` on the PR. The label fails the required check `Hold / label`, so the PR does not merge. Everything else is the same, the approval included.
+Run the `full-send` skill with the label `do not merge` on the PR. The label fails the required check `hold / label`, so the PR does not merge. Everything else is the same, the approval included.
 
 **Put the label on when you create the PR:** `gh pr create --label "do not merge"`. On a PR that is already open, add the label. If that PR is in the merge queue, take it out, because the label does not stop a queued PR:
 

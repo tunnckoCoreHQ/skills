@@ -16,21 +16,23 @@ Commands:
                             the skills repo.
   link [--claude] [--codex] Link each given harness's global instructions file
                             to the skills repo's instructions.md.
-  new <name> --stack <stack> --description <text> [--private]
+  new <name> --stack <stack> --description <text> [--app] [--private]
                             Create an org repo from tunnckoCoreHQ/template with
-                            only the files of the stack, clone it, and apply
-                            the standard. A private repo gets no standard:
+                            the shared base and the files of the stack, clone
+                            it, and apply the standard. With --app, it also gets
+                            an app that people use, with its deploys and its
+                            live verification. A private repo gets no standard:
                             GitHub has no rulesets for it on the org's plan.
-  stack <dir> <stack> <description>
-                            Copy a stack into a folder. The folder's name
+  stack <dir> <stack> <description> [--app]
+                            Copy the base and a stack into a folder. The folder's name
                             becomes the name of the packages. Files that are
                             already there stay.
   sync <repo>... [--apply]  Print how each live repo differs from the standard.
                             With --apply, write the standard. Extra required
                             checks and rules of a repo stay.
 
-The stacks are the folders in stacks/ of tunnckoCoreHQ/template. The standard is
-the skill's standard/.
+The stacks are the folders in stacks/ of tunnckoCoreHQ/template, without `all`
+and `app`. The standard is the skill's standard/.
 
 Options:
   -h, --help                Show this help.
@@ -94,18 +96,28 @@ fetch_template() {
 }
 
 cmd_stack() {
-  [ $# -eq 3 ] || fail "stack: give a folder, a stack, and a description"
+  local args=() app=() arg
+  for arg in "$@"; do
+    case "$arg" in
+      -h | --help) usage; exit ;;
+      --app) app=(--app) ;;
+      -*) fail "stack: unknown option '$arg'" ;;
+      *) args+=("$arg") ;;
+    esac
+  done
+  [ ${#args[@]} -eq 3 ] || fail "stack: give a folder, a stack, and a description"
   fetch_template
-  bash "$template/stack.sh" "$2" "$1" "$3"
+  bash "$template/stack.sh" "${args[1]}" "${args[0]}" "${args[2]}" ${app[@]+"${app[@]}"}
 }
 
 cmd_new() {
-  local name="" stack="" description="" visibility=--public dir made
+  local name="" stack="" description="" visibility=--public app=() dir made
   while [ $# -gt 0 ]; do
     case "$1" in
       -h | --help) usage; exit ;;
       --stack) [ $# -gt 1 ] || fail "new: --stack needs a value"; stack=$2; shift ;;
       --description) [ $# -gt 1 ] || fail "new: --description needs a value"; description=$2; shift ;;
+      --app) app=(--app) ;;
       --private) visibility=--private ;;
       -*) fail "new: unknown option '$1'" ;;
       *) [ -z "$name" ] || fail "new: one repo name only"; name=$1 ;;
@@ -123,7 +135,7 @@ cmd_new() {
   made=$template/new/$name
   mkdir -p "$made"
   git -C "$made" init -q
-  bash "$template/stack.sh" "$stack" "$made" "$description"
+  bash "$template/stack.sh" "$stack" "$made" "$description" ${app[@]+"${app[@]}"}
   rm -rf "$made/.git"
 
   gh repo create "$org/$name" "$visibility" --template "$org/template" --description "$description"
@@ -132,12 +144,12 @@ cmd_new() {
   cmd_setup
   clone "$name"
 
-  # GitHub copied the whole template. One commit with only the stack takes the
-  # place of that copy.
+  # GitHub copied the whole template. One commit with only the files of this repo
+  # takes the place of that copy.
   git -C "$dir" rm -rq .
   cp -a "$made/." "$dir/"
   git -C "$dir" add -A
-  git -C "$dir" commit -q --amend -m "chore: start from the $stack stack"
+  git -C "$dir" commit -q --amend -m "chore: start from the $stack stack${app:+ with an app}"
   # The branch rules come after this push, because they require a pull request.
   git -C "$dir" push -q --force-with-lease origin HEAD
   if [ "$visibility" = --private ]; then
@@ -168,7 +180,7 @@ unsigned_release_pr() {
 # and that is missing or wrong. A required check that no workflow reports
 # blocks every pull request, so these files come first.
 file_diff() {
-  local repo=$1 branch=$2 workflows files file
+  local repo=$1 branch=$2 workflows ci files file
   workflows=$(gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" --jq '.[].name')
   if ! grep -qx hold.yml <<< "$workflows"; then
     echo "file   .depot/workflows/hold.yml: missing, copy it from stacks/all of the template"
@@ -177,8 +189,13 @@ file_diff() {
   fi
   if ! grep -qx ci.yml <<< "$workflows"; then
     echo "file   .depot/workflows/ci.yml: missing"
-  elif ! depot_text "$repo" "$branch" workflows/ci.yml | grep -E '^  merge_group:' > /dev/null; then
-    echo "file   .depot/workflows/ci.yml: no merge_group trigger, which the merge queue needs"
+  else
+    ci=$(depot_text "$repo" "$branch" workflows/ci.yml)
+    # Depot names a check "<workflow> / <job>", and the rules name the checks.
+    grep -qx 'name: ci' <<< "$ci" ||
+      echo "file   .depot/workflows/ci.yml: the name is not \"ci\", so it does not report \"ci / check\""
+    grep -qE '^  merge_group:' <<< "$ci" ||
+      echo "file   .depot/workflows/ci.yml: no merge_group trigger, which the merge queue needs"
   fi
 
   # The step that makes the release PR is in a workflow or in an action of the repo.
@@ -192,11 +209,13 @@ file_diff() {
 }
 
 # The ruleset to write: the standard, plus the checks and rules that only the
-# live ruleset has. A matrix job reports "CI / test (part)", which stands for
-# the standard check "CI / test".
+# live ruleset has. A name is lowercase, so "CI / wasm" of an old ruleset becomes
+# "ci / wasm". A preview is never required. A job "ci / test (part)" stands for
+# the standard check "ci / test".
 wanted_ruleset='
   def checks: [.rules[]? | select(.type == "required_status_checks").parameters.required_status_checks[]];
-  ($live | checks | map(.context)) as $have
+  ($live | checks | map(.context | ascii_downcase)
+      | map(select(IN("ci / preview", "preview / preview") | not)) | unique) as $have
   | [checks[] | . as $check
       | select($have | any(startswith($check.context + " (")) | not)] as $base
   | ($base | map(.context)) as $names
@@ -208,6 +227,12 @@ wanted_ruleset='
       then .parameters.required_status_checks = $all else . end)
   | (.rules | map(.type)) as $types
   | .rules += [$live.rules[]? | . as $rule | select($types | index($rule.type) | not)]
+'
+
+# Prints each required check that $live has and $wanted does not.
+print_removed='
+  def checks: [.rules[]? | select(.type == "required_status_checks").parameters.required_status_checks[].context];
+  (($live | checks) - ($wanted | checks))[] | "\($kind)  required_status_checks.\(.): removed"
 '
 
 # Prints "path: live -> wanted" for each value of $wanted that $live lacks.
@@ -229,7 +254,7 @@ print_diff='
 '
 
 sync_repo() {
-  local repo=$1 apply=$2 live branch files standard job candidate candidates id="" ruleset='{}' wanted out
+  local repo=$1 apply=$2 live branch files standard candidate candidates id="" ruleset='{}' wanted out
   live=$(gh api "repos/$org/$repo") || { echo "$repo: cannot read it" >&2; return 1; }
   branch=$(jq -r .default_branch <<< "$live")
   # A repo without Depot CI gets the same settings and rules, but no required
@@ -237,12 +262,10 @@ sync_repo() {
   standard=$(cat "$skill/standard/ruleset.json")
   if gh api "repos/$org/$repo/contents/.depot/workflows?ref=$branch" > /dev/null 2>&1; then
     files=$(file_diff "$repo" "$branch")
-    # A repo that deploys lands only what works on its preview.
-    for job in preview verify; do
-      if depot_text "$repo" "$branch" workflows/ci.yml 2> /dev/null | grep "^  $job:" > /dev/null; then
-        standard=$(jq --arg check "CI / $job" '(.rules[] | select(.type == "required_status_checks").parameters.required_status_checks) |= . + [{context: $check, integration_id: .[0].integration_id}]' <<< "$standard")
-      fi
-    done
+    # A repo with an app lands only what works on its preview.
+    if depot_text "$repo" "$branch" workflows/ci.yml 2> /dev/null | grep '^  verify:' > /dev/null; then
+      standard=$(jq '(.rules[] | select(.type == "required_status_checks").parameters.required_status_checks) |= . + [{context: "ci / verify", integration_id: .[0].integration_id}]' <<< "$standard")
+    fi
   else
     files=
     standard=$(jq '.rules |= map(select(.type | IN("required_status_checks", "merge_queue") | not))' <<< "$standard")
@@ -263,8 +286,10 @@ sync_repo() {
     [ -z "$files" ] || echo "$files"
     jq -nr --arg kind "repo " --argjson live "$live" --slurpfile file "$skill/standard/repo.json" \
       "\$file[0] as \$wanted | $print_diff"
-    [[ " $no_ruleset " == *" $repo "* ]] ||
+    if [[ " $no_ruleset " != *" $repo "* ]]; then
       jq -nr --arg kind "rules" --argjson live "$ruleset" --argjson wanted "$wanted" "$print_diff"
+      jq -nr --arg kind "rules" --argjson live "$ruleset" --argjson wanted "$wanted" "$print_removed"
+    fi
     gh api "repos/$org/$repo/labels/do%20not%20merge" > /dev/null 2>&1 || echo "label  do not merge: missing"
   )
   if [ -z "$out" ]; then
