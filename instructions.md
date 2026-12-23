@@ -8,7 +8,10 @@
 - Use the exact repo commands the user or docs gave. No substitutes, filters, or extra checks.
 - In bash, use `sed`/`awk`, `rg` over `grep`, and `fd` over `find`.
 - Never read files (no matter where) that may hold secrets: `.npmrc`, `.envrc`, `auth.ini`, `auth.json`, and the like.
-- Never print, echo, or leak environment variables. Can pipe (without printing) names/values directly from `.envrc` or `.env` files if necessary. Say so in ALL CAPS and BOLD to the user when you do anything like that.
+- Never print, log, or save a secret or the environment. No `env`, `printenv`, `export`, `declare -x`, `set`, or `nix print-dev-env` into the terminal, a file, a prompt, or a message, and never open a file that may hold their output.
+- A command that needs a secret reads it itself, from the variable or the file, or gets it through a pipe, such as `printf %s "$TOKEN" | tool --from-stdin`. It never goes in an argument, because other programs can see those. Say so in ALL CAPS and BOLD to the user when you do anything like that.
+- To reuse a dev shell, prefix the command (`nix develop -c <command>`), or save only the variables that you need by name, such as `PATH`. Never save the whole environment.
+- When a secret gets out anyway, tell the user at once what and where, and do not search for its value.
 - Never read or look for `~/.agents` or `.claude` folders, except Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`) when the user asks about Claude Code.
 - Respect `rust-toolchain.toml` when present. Create one when asked to start a new Rust project. Rustup is installed and working.
 - To create or get a machine, use the `boxd` CLI (signed in; `BOXD_API_KEY` may be set), and say you did.
