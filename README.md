@@ -35,6 +35,7 @@ The user talks in one `main-thread`. It launches a thread for each problem, and 
 | [full-comms](skills/full-comms/SKILL.md) | Write PR titles, bodies, comments, and review replies on GitHub. |
 | [fleet](skills/fleet/SKILL.md) | Set up the org layout on a machine, start new repos, and sync repo settings with the standard. |
 | [working-on-code](skills/working-on-code/SKILL.md) | Follow the rules for writing, testing, and reviewing code, with references for TypeScript and tests. |
+| [blood](skills/blood/SKILL.md) | Write, test, and ship code in the Blood language. Copied from [anomalyco/blood](https://github.com/anomalyco/blood/tree/a486514f175a3648b4a1977352c13ca9ca8940b0/skills/blood). |
 | [improve-codebase](skills/improve-codebase/SKILL.md) | Find deepening opportunities and report them, or design one deep module. |
 | [full-docs](skills/full-docs/SKILL.md) | Write and update a repo's docs, glossary, and ADRs. |
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change could break beyond the diff, and prove it is safe. |
