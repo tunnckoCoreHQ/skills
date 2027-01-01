@@ -22,6 +22,7 @@ Don't rescan on every use. When you pull the skills repo (or Joe says it changed
 |---|---|
 | babysit-pr | Monitor, fix and finish an open PR; "monitor/watch/babysit a PR" |
 | blast-radius | What a change could break beyond the diff, proven by running code |
+| blood | Blood code: `.blood` files, `package.blood`, Blood diagnostics, or the Blood compiler |
 | catch-up | "catch up" or "catch me up" on an old thread |
 | comment-sicko | Deranged comment-hater that deletes workaround comments |
 | erotica-craft | Writing or revising intimate, sensual or erotic scenes between adults (POV, pacing, tension, sensory language, Threshold & Handoff rule) |
