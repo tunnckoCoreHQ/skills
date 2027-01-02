@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Approve a PR as the org account that did not write it, and let GitHub merge
-# it. Only the approval runs as the other account: the active account of the
+# Approve a PR as the org account that did not push last, and let GitHub merge
+# it. Only the approval runs as that account: the active account of the
 # machine never changes, because other threads use it at the same time.
 set -euo pipefail
 
 usage() {
   echo "Usage: approve <PR URL>"
-  echo "Approves a PR of olstenlarck as tunnckoCore, and any other person's PR as olstenlarck."
+  echo "Approves as tunnckoCore when olstenlarck pushed last, and as olstenlarck in any other case."
   echo "Then turns on auto-merge. Without rules on the base branch, the PR merges at once."
 }
 
@@ -22,9 +22,21 @@ case "$1" in
   *) usage >&2; exit 2 ;;
 esac
 
-author=$(gh pr view "$url" --json author --jq 'if .author.is_bot then "bot" else .author.login end')
-case "$author" in
-  bot | "") fail "a bot wrote this PR. The user handles it." ;;
+IFS=$'\t' read -r is_bot head_repo branch < <(gh pr view "$url" \
+  --json author,headRepository,headRepositoryOwner,headRefName \
+  --jq '[.author.is_bot, "\(.headRepositoryOwner.login)/\(.headRepository.name)", .headRefName] | @tsv') ||
+  fail "cannot read $url"
+case "$branch" in
+  release/master | changeset-release/master) fail "this is a release PR. Only the user merges it." ;;
+esac
+[ "$is_bot" = false ] || fail "a bot wrote this PR. The user handles it."
+
+# GitHub does not count an approval from the last pusher. This is the account
+# that pushed, which can differ from the author of the commit.
+pusher=$(gh api -X GET "repos/$head_repo/activity" -f ref="refs/heads/$branch" --jq '.[0].actor.login // ""') ||
+  fail "cannot read who pushed to $head_repo"
+case "$pusher" in
+  "") fail "GitHub has no record of who pushed to $branch in $head_repo" ;;
   olstenlarck) approver=tunnckoCore ;;
   *) approver=olstenlarck ;;
 esac
@@ -33,6 +45,7 @@ token=$(gh auth token --user "$approver" 2> /dev/null) ||
   fail "$approver is not signed in here. Run this on the machine that has both accounts."
 [ "$(GH_TOKEN=$token gh api user --jq .login)" = "$approver" ] || fail "the token of $approver is for another account"
 
-GH_TOKEN=$token gh pr review "$url" --approve
-echo "Approved $url as $approver."
+GH_TOKEN=$token gh pr review "$url" --approve ||
+  fail "$pusher pushed last, and GitHub refused the approval of $approver. Nothing was approved, and auto-merge was not touched."
+echo "Approved $url as $approver, because $pusher pushed last."
 gh pr merge "$url" --squash --auto || fail "approved, but auto-merge is not on"
